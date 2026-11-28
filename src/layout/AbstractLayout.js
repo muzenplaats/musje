@@ -1,3 +1,4 @@
+const DEBUG = false
 
 /*
   Rect: { x, y, width height }
@@ -53,7 +54,7 @@ export default class AbstractLayout {
 
   set x(n) { this._x = n }
   get x() {
-    if (typeof this._x === 'undefined') {
+    if (DEBUG && typeof this._x === 'undefined') {
       throw new Error('In ' + this.name + ': x is not defined.')
     }
     return this._x
@@ -61,7 +62,7 @@ export default class AbstractLayout {
 
   set y(n) { this._y = n }
   get y() {
-    if (typeof this._y === 'undefined') {
+    if (DEBUG && typeof this._y === 'undefined') {
       throw new Error('In ' + this.name + ': y is not defined.')
     }
     return this._y
