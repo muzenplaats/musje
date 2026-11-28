@@ -19,9 +19,15 @@ export default class Chord extends PlayStopHandleInterface {
     } else if (typeof chord === 'string') {
       this.parse(new Lexer(chord))
     } else {
-      this.pitches = chord.pitches.map(pitch => new Pitch(pitch))
-      this.duration = new Duration(chord.duration)
+      const { pitches, duration, articulations, tie, beginSlurs, endSlurs, tuplet, lyrics } = chord
+
+      this.pitches = pitches.map(pitch => new Pitch(pitch))
+      this.duration = new Duration(duration)
       
+      if (articulations) {
+        this.articulations = articulations
+      }
+
       if (tie) {
         this.tie = new Tie(tie)
       }

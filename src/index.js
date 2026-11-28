@@ -13,7 +13,7 @@
 
 // import appElement from './tools/toolsElement'
 
-import appElement from './appElement'
-// import appElement from './fromMxlElement'
+// import appElement from './appElement'
+import appElement from './fromMxlElement'
 
 document.body.appendChild(appElement())

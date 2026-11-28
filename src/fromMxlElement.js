@@ -1,7 +1,6 @@
 import Score from './model/Score'
 import ScoreLayout from './layout/ScoreLayout'
 import scoreElement from './view/scoreElement'
-import player from './player/player'
 import el from './utils/el'
 import { loadText } from './utils/helpers'
 import Style from './utils/Style'
@@ -13,7 +12,10 @@ import './appElement.css'
 import jsonElement from './utils/jsonElement'
 import xmlElement from './utils/xmlElement'
 
-import mxlStr from '../dist/scores/musicXml/reve.musicxml'
+// import mxlStr from '../dist/scores/musicXml/the-four-seasons-complete.musicxml'
+import mxlStr from '../dist/scores/musicXml/bach-cello-suite-no-1-for-violin.musicxml'
+// import mxlStr from '../dist/scores/musicXml/cannon-in-d.musicxml'
+// import mxlStr from '../dist/scores/musicXml/reve.musicxml'
 // import mxlStr from '../dist/scores/musicXmlStr/helloworld.musicxml'
 // import mxlStr from '../dist/scores/musicXmlStr/Reunion.musicXml'
 
@@ -22,23 +24,33 @@ export default function fromMxlElement() {
     score: {
       get() {
         // console.log('get fromMxl')
-        return Score.fromMxl(mxlStr)
+        // return Score.fromMxl(mxlStr)
         let score
-        try {
-          score = Score.fromMxl(mxlStr); this.error = ''
-        } catch (e) {
-          score = new Score(); this.error = e
-        }
+        // try {
+          score = Score.fromMxl(mxlStr); 
+          this.error = ''
+        // } catch (e) {
+        //   score = new Score(); 
+        //   this.error = e
+        // }
+        
+        // Tmp
+        score.addStyle(`
+          score {
+            width: 600px
+          }
+        `)
+
         return score
       }
     },
     scoreStr: { get() { return '' + this.score } },
-    // scoreLayout: { get() { return new ScoreLayout(this.score, style) } },
+    scoreLayout: { get() { return new ScoreLayout(this.score, style) } },
     info: { get() { return this.scoreStr } },
     error: '',
-    // scoreElement: {
-    //   el() { return el.create('div'); return scoreElement(this.scoreLayout) }
-    // },
+    scoreElement: {
+      el() { return this.score.render() }
+    },
     // scoreJsonElement: { el() { return jsonElement('score', this.score) } },
     // scoreLayoutJsonElement: {
     //   el() { return jsonElement('scoreLayout', this.scoreLayout) }
@@ -53,21 +65,17 @@ export default function fromMxlElement() {
         style: 'width: 100%; height: 100px',
         value: data.$scoreStr
       }),
-      el('button', { click: () => player.play(data.cell) }, '>'),
-      el('button', { click: () => player.pause() }, '||'),
-      el('button', { click: () => player.stop() }, '[]'),
+      el('button', { click: () => data.score.play() }, '>'),
+      el('button', { click: () => data.score.pause() }, '||'),
+      el('button', { click: () => data.score.stop() }, '[]'),
       el('pre', { style: 'color: #d53' }, data.$error),
       el('pre', { style: 'width: 100%; white-space: pre-wrap' },
                 data.$info),
-      // el('div', data.$scoreJsonElement)
+      el('div', data.$scoreJsonElement)
     ]),
 
     el('div', { style: 'width: 47%; float: left; padding-left: 30px'}, [
       el('div', data.$scoreElement),
-      el('svg', { id: 'svg', width: 500, height: 200 }, [
-        box({ rect: { x: 0, y: 0, width: 500, height: 200 } }, 'black'),
-
-      ]),
       // el('div', data.$scoreLayoutJsonElement)
     ])
   ])

@@ -34,8 +34,24 @@ export default function fromMxl(src) {
       partIndex++
     }
   })
+
+  // 把小節末的direction放到下小節初
+  score.body.parts.forEach(part => {
+    part.staves.forEach(staff => {
+      staff.cells.forEach((cell, c) => {
+        let lastData = cell.data.at(-2)  // 最後一個一定是barline
+        if (lastData.name === 'direction') {
+          cell.data.splice(-2, 1)
+          if (staff.cells[c + 1]) {
+            staff.cells[c + 1].data.splice(-2, 0, lastData)
+          }
+        }
+      })
+    })
+  })
+
   console.log(score)
-  // return score
+
   return new Score(score)
 }
 
@@ -130,7 +146,9 @@ const makePart = (el, part) => {
                 measureCells[0].data.push(makeDirection({ wedge: gggcel.getAttr('type') }))
               },
               dynamics: gggcel => {
-                measureCells[0].data.push(makeDirection({ dynamics: gggcel.content[0].elName }))
+                let text = gggcel.content[0].elName
+                if (text === 'other-dynamics') text = gggcel.content[0].content
+                measureCells[0].data.push(makeDirection({ dynamics: text }))
               }
             })
           })
@@ -148,6 +166,7 @@ const makePart = (el, part) => {
         },
         barline: gcel => measureCells.forEach(cell => cell.data.push(makeBar(gcel)))
       })
+
       measureCells.forEach(cell => {
         setCellAccidentals(cell)
         const ldata = lastItem(cell.data)
@@ -157,6 +176,7 @@ const makePart = (el, part) => {
       })
     }
   })
+
   return part
 }
 
@@ -267,16 +287,24 @@ const makeNote = el => {
     pitch: cel => { note.pitch = makePitch(cel) },
     duration: cel => Object.assign(duration, divisionToDuration(cel)),
     type: cel => { if (!duration.type) duration.type = DUR_TYPE_CONVERT[cel.content] },
+    dot: cel => { duration.dots = (duration.dots || 0) + 1 },
     'time-modification': cel => { duration.modification = makeTimeModification(cel) },
     notations: cel => cel.actContent({
       articulations: gcel => { note.articulations = makeArticulations(gcel) },
       slur: gcel => {
-        note.slurs = note.slurs || []
-        note.slurs.push({ type: gcel.getAttr('type') })
+        if (gcel.getAttr('type') === 'start') {
+          note.beginSlurs = note.beginSlurs || []
+          note.beginSlurs.push('(')
+        } else if (gcel.getAttr('type') === 'stop') {
+          note.endSlurs = note.endSlurs || []
+          note.endSlurs.push(')')
+        }
       },
       tuplet: gcel => note.tuplet = { type: gcel.getAttr('type') }
     }),
-    tie: cel => { if (cel.getAttr('type') === 'start') note.duration.tie = true },
+    tie: cel => { 
+      if (cel.getAttr('type') === 'start') note.tie = '~'
+    },
     lyric: cel => {
       note.lyrics = note.lyrics || []
       note.lyrics.push(makeLyric(cel))
