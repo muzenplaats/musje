@@ -33,7 +33,7 @@ or copy the repository and open `./demo.html`
 
 ### Tutorial (中文教學)
 * [Tutorial 01. 用 Musje 編寫〈小星星〉](https://github.com/muzenplaats/musje/tree/master/docs/user-guide/tutorial/01-twinkle-twinkle.md)
-* [Tutorial 02. 為〈小星星〉加入歌詞](https://github.com/muzenplaats/musje/tree/master/docs/user-guide/user-guide/tutorial/02-lyrics.md)
+* [Tutorial 02. 為〈小星星〉加入歌詞](https://github.com/muzenplaats/musje/tree/master/docs/user-guide/tutorial/02-lyrics.md)
 * [Tutorial 03. 為〈小星星〉加入鋼琴伴奏](https://github.com/muzenplaats/musje/tree/master/docs/user-guide/tutorial/03-piano-accompaniment.md)
 
 ### Reference (中文使用指南)
